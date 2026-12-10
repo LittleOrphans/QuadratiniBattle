@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Quadratini Battle</title>
+  <link rel="stylesheet" href="css/style.css?v=2026-12-09.2">
+</head>
+<body>
+  <div id="app">
+
+    <!-- TITOLO -->
+    <section id="scr-title" class="screen active">
+      <!-- filtri: gesso ruvido e inchiostro del timbro -->
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <filter id="chalkF" x="-4%" y="-8%" width="108%" height="116%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="warp"/>
+          <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="9" result="grain"/>
+          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.4 0 0 0 -0.75" result="holes"/>
+          <feComposite in="d" in2="holes" operator="in"/>
+        </filter>
+        <filter id="stampF" x="-4%" y="-10%" width="108%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="2" result="warp"/>
+          <feDisplacementMap in="SourceGraphic" in2="warp" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="3" seed="21" result="grain"/>
+          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.8 0 0 0 -0.55" result="holes"/>
+          <feComposite in="d" in2="holes" operator="in"/>
+        </filter>
+      </svg>
+      <!-- lavagna: assets/sfondi/lavagna.webp; titolo: assets/sfondi/titolo-<lingua>-1/2.png (altrimenti scritto dal codice) -->
+      <div id="title-board" class="title-board">
+        <div id="chalk-title" class="chalk-title"></div>
+        <div id="stamp" class="chalk-tag"><span data-i18n-html="tagline"></span></div>
+        <div id="title-hint" class="chalk-hint" data-i18n="tapStart"></div>
+      </div>
+
+      <!-- il foglio accartocciato con le scelte: ogni scelta apre un foglio nuovo (costruito da main.js) -->
+      <div id="paper-slot" class="paper-slot"></div>
+    </section>
+
+    <!-- CLASSE -->
+    <section id="scr-class" class="screen">
+      <div id="room" class="room">
+        <div id="room-board" class="room-board">
+          <div class="board-text">
+            <div class="chalk big board-title">Quadratini Battle</div>
+          </div>
+          <!-- piccola partita a quadratini disegnata col gesso -->
+          <svg class="board-grid" viewBox="0 0 64 46" aria-hidden="true">
+            <g class="chalk-lines">
+              <line x1="4" y1="4" x2="22" y2="4"/><line x1="22" y1="4" x2="40" y2="4"/><line x1="40" y1="4" x2="58" y2="4"/>
+              <line x1="4" y1="4" x2="4" y2="22"/><line x1="22" y1="4" x2="22" y2="22"/>
+              <line x1="4" y1="22" x2="22" y2="22"/><line x1="40" y1="22" x2="58" y2="22"/>
+              <line x1="58" y1="4" x2="58" y2="22"/><line x1="4" y1="22" x2="4" y2="40"/>
+              <line x1="40" y1="22" x2="40" y2="40"/><line x1="40" y1="40" x2="58" y2="40"/>
+            </g>
+            <g class="chalk-dots">
+              <circle cx="4" cy="4" r="1.6"/><circle cx="22" cy="4" r="1.6"/><circle cx="40" cy="4" r="1.6"/><circle cx="58" cy="4" r="1.6"/>
+              <circle cx="4" cy="22" r="1.6"/><circle cx="22" cy="22" r="1.6"/><circle cx="40" cy="22" r="1.6"/><circle cx="58" cy="22" r="1.6"/>
+              <circle cx="4" cy="40" r="1.6"/><circle cx="22" cy="40" r="1.6"/><circle cx="40" cy="40" r="1.6"/><circle cx="58" cy="40" r="1.6"/>
+            </g>
+            <text id="board-initial" x="13" y="17.5" text-anchor="middle"></text>
+          </svg>
+        </div>
+      </div>
+      <footer class="class-footer">
+        <span id="lbl-player" class="hand"></span>
+        <span id="lbl-erasers" class="eraser-count"></span>
+        <span class="recess-clock" id="recess-class"></span>
+        <button id="btn-reward" class="btn small reward" style="display:none"></button>
+        <span class="spacer"></span>
+        <button id="btn-mute" class="btn small ghost icon-btn"></button>
+        <button id="btn-menu" class="btn small ghost" data-i18n="mainMenu"></button>
+        <button id="btn-reset" class="btn small ghost" data-i18n="reset"></button>
+        <span id="lbl-version" class="version"></span>
+        <span id="note-private" class="private-note"></span>
+      </footer>
+    </section>
+
+    <!-- INTRO PERSONAGGIO (stile GTA) -->
+    <section id="scr-intro" class="screen gta">
+      <div class="gta-bg"></div>
+      <div class="gta-portrait">
+        <img id="intro-img" alt="">
+        <div id="intro-ph" class="portrait-ph"></div>
+      </div>
+      <div class="gta-text">
+        <div class="gta-kicker" data-i18n="nextChallenge"></div>
+        <div class="gta-name" id="intro-name"></div>
+        <div class="gta-nick" id="intro-nick"></div>
+        <div class="gta-gloss" id="intro-nick-gloss"></div>
+        <div class="gta-tag" id="intro-tag"></div>
+        <div class="gta-gloss" id="intro-tag-gloss"></div>
+        <p class="gta-desc" id="intro-desc"></p>
+        <div class="gta-stats" id="intro-stats"></div>
+        <div class="gta-grid" id="intro-grid"></div>
+        <div class="gta-press" data-i18n="tapContinue"></div>
+      </div>
+    </section>
+
+    <!-- SCELTA STRUMENTO -->
+    <section id="scr-tools" class="screen tools-screen">
+      <div class="paper tools-card">
+        <h2 class="hand" data-i18n="whatTool"></h2>
+        <div id="tool-list" class="tool-list"></div>
+        <p class="hint" data-i18n-html="toolHint"></p>
+        <button id="btn-tools-back" class="btn small ghost" data-i18n="back"></button>
+      </div>
+    </section>
+
+    <!-- PARTITA -->
+    <section id="scr-game" class="screen game-screen">
+      <canvas id="board"></canvas>
+      <div class="hud">
+        <div class="hud-left">
+          <div class="hud-row">
+            <span class="recess-clock" id="recess-game"></span>
+            <div id="clock" class="clock"><span class="clock-bar"><i></i></span><span class="clock-txt"></span></div>
+          </div>
+          <div class="hud-row">
+            <span id="hud-erasers" class="eraser-count"></span>
+            <button id="btn-erase" class="hud-btn erase" data-i18n="erase"></button>
+          </div>
+        </div>
+        <div class="hud-right">
+          <button id="btn-bug" class="hud-btn" data-i18n-title="bugBtn">🐞</button>
+          <button id="btn-view" class="hud-btn ico zoom-page" data-i18n-title="zoomIn"><svg class="ico-in" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg><svg class="ico-out" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6M7 10h6"/></svg></button>
+          <button id="btn-free" class="hud-btn ico" data-i18n-title="freeLook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5M14 10.5V5.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 7-6 7-2.6 0-4-1.3-5.4-3.4L3.4 13.5a1.4 1.4 0 0 1 2.2-1.7L8 14"/></svg></button>
+          <button id="btn-exit" class="hud-btn exit" data-i18n-title="backToClass">✕</button>
+        </div>
+      </div>
+      <div id="thinking" class="thinking"><span class="who"></span> <span data-i18n="thinking"></span><span class="dots"><i>.</i><i>.</i><i>.</i></span></div>
+      <div id="toast" class="toast"></div>
+      <div id="guide" class="guide" aria-hidden="true"><span class="hand">👆</span><div class="guide-txt"></div></div>
+      <pre id="debug" class="debug"></pre>
+    </section>
+
+    <!-- RISULTATO -->
+    <div id="overlay-result" class="overlay">
+      <div class="result-card paper">
+        <div class="result-title hand" id="res-title"></div>
+        <div class="result-score" id="res-score"></div>
+        <div class="result-quote hand" id="res-quote"></div>
+        <div class="result-gloss" id="res-gloss"></div>
+        <div class="result-extra" id="res-extra"></div>
+        <div class="result-name" id="res-name" style="display:none">
+          <label id="lbl-res-name" for="in-res-name"></label>
+          <input id="in-res-name" maxlength="12" autocomplete="off">
+        </div>
+        <div class="result-buttons">
+          <button id="btn-again" class="btn" data-i18n="rematch"></button>
+          <button id="btn-back" class="btn ghost" data-i18n="backToClass"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINE DELLA RICREAZIONE -->
+    <div id="overlay-recess" class="overlay">
+      <div class="result-card paper">
+        <div class="result-title hand" data-i18n="recessOverTitle"></div>
+        <div class="result-extra" id="recess-text"></div>
+        <div class="result-buttons"><button id="btn-recess-ok" class="btn" data-i18n="ok"></button></div>
+      </div>
+    </div>
+
+    <!-- COMPAGNO ANCORA IN LAVORAZIONE -->
+    <div id="overlay-wip" class="overlay">
+      <div class="result-card paper">
+        <div class="result-title hand" data-i18n="wipTitle"></div>
+        <div class="result-extra" data-i18n="wipText"></div>
+        <div class="result-buttons"><button id="btn-wip-ok" class="btn" data-i18n="ok"></button></div>
+      </div>
+    </div>
+
+    <!-- VIDEO DELLA MANO (opzionale: assets/video/mano-intro.webm o .mp4) -->
+    <div id="overlay-video" class="overlay video">
+      <video id="hand-video" playsinline muted preload="auto"></video>
+      <div class="skip" data-i18n="tapSkip"></div>
+    </div>
+  </div>
+
+  <script src="js/config.js?v=2026-12-09.2"></script>
+  <script src="js/platform.js?v=2026-12-09.2"></script>
+  <script src="js/i18n.js?v=2026-12-09.2"></script>
+  <script src="js/logic.js?v=2026-12-09.2"></script>
+  <script src="js/ai.js?v=2026-12-09.2"></script>
+  <script src="js/audio.js?v=2026-12-09.2"></script>
+  <script src="js/render.js?v=2026-12-09.2"></script>
+  <script src="js/game.js?v=2026-12-09.2"></script>
+  <script src="js/main.js?v=2026-12-09.2"></script>
+</body>
+</html>
