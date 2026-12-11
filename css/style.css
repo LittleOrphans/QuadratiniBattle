@@ -566,7 +566,11 @@ html, body {
   background: none; border: none; box-shadow: none; transform: none;
   font-family: var(--hand); font-size: 1.45em; font-weight: bold; color: #1f2a6e; padding: .2em .6em; border-radius: .3em;
 }
-.result-card .btn.ghost, .tools-card .btn.ghost { font-size: 1.15em; font-weight: normal; color: #4a5290; }
+.tools-card .btn.ghost { font-size: 1.15em; font-weight: normal; color: #4a5290; }
+/* sul foglio del risultato i due pulsanti sono uguali */
+.result-card .btn.ghost { font-size: 1.45em; font-weight: bold; color: #1f2a6e; }
+.result-card .btn:disabled { opacity: .35; cursor: default; }
+.result-card .result-sub { font-size: 1.05em; color: #4a5290; margin: -.1em 0 .2em; line-height: 1.2; }
 .result-card .btn:hover, .tools-card .btn:hover { background: rgba(31,63,168,.10); }
 .result-buttons { flex-direction: column; gap: .1em; align-items: center; }
 .overlay { background: rgba(30, 20, 10, 0.45); }
@@ -755,9 +759,9 @@ html, body {
   70% { transform: translate(calc(var(--x2) - 18px), calc(var(--y2) + 6px)); opacity: 1; }
   100% { transform: translate(calc(var(--x2) - 18px), calc(var(--y2) + 6px)); opacity: 0; }
 }
-.guide-txt { position: fixed; left: 50%; bottom: 7%; transform: translateX(-50%) rotate(-1deg); max-width: 88vw; text-align: center;
+.guide-txt { position: fixed; left: 50%; bottom: 7%; transform: translateX(-50%) rotate(-1deg); width: max-content; max-width: 88vw; text-align: center;
   background: #fffbe6; color: #2a2a2a; font-family: var(--hand); font-weight: bold; font-size: 1.15rem;
-  padding: .55em 1.1em; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+  padding: .55em 1.1em; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,.25); white-space: pre-line; }
 .private-note { display: none; position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 5; max-width: 90vw;
   background: rgba(25, 25, 35, .85); color: #fff; font-family: var(--hand); font-size: .95rem; padding: .35em .9em; border-radius: 8px; pointer-events: none; }
 .private-note.show { display: block; }
@@ -769,9 +773,10 @@ html, body {
   .tools-card .hint { font-size: .85rem; line-height: 1.2; }
 }
 
-/* avvio rapido: nome facoltativo sul foglio del risultato */
+/* avvio rapido: nome (obbligatorio) sul foglio del risultato */
 .result-name { display: flex; flex-direction: column; align-items: center; gap: .3em; margin: 0 0 .8em; font-family: var(--hand); color: #1f2a6e; }
-.result-name input { font: inherit; font-size: 1.15rem; text-align: center; width: min(14em, 70vw); padding: .25em .5em;
+.result-name label { font-size: 1.35em; font-weight: bold; }
+.result-name input { font: inherit; font-size: 1.35rem; text-align: center; width: min(14em, 70vw); padding: .25em .5em;
   border: none; border-bottom: 2px solid #1f3fa8; background: transparent; color: #1f2a6e; outline: none; }
 /* pulsante video-premio: icona 🎬 ben visibile, non verde */
 .btn.reward { white-space: nowrap; }

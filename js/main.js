@@ -856,7 +856,9 @@ window.QDPlatform.ready.then(async function () {
     if (r.win) P.progress(completion());
     // la festa di CrazyGames solo per l'impresa vera: battere il boss la prima volta
     if (firstWin && c.finale) P.happytime();
-    if (r.timeout) extra = T('timeUpInfo', { name: c.name }) + extra;
+    // tempo scaduto: la spiegazione va piccola sotto il titolo, tra parentesi
+    $('#res-sub').textContent = r.timeout ? T('timeUpInfo', { name: c.name }) : '';
+    $('#res-sub').style.display = r.timeout ? '' : 'none';
     $('#res-title').textContent = r.timeout ? T('timeUp') : r.win ? T('won') : r.draw ? T('draw') : T('lost');
     $('#res-score').textContent = r.score[0] + ' – ' + r.score[1];
     const q = r.draw ? { text: T('drawQuote'), gloss: '' } : QDI18n.rival(c, r.win ? 'win' : 'lose');
@@ -866,11 +868,25 @@ window.QDPlatform.ready.then(async function () {
     const askName = progress.quick && isDefaultName(progress.name);
     $('#res-name').style.display = askName ? '' : 'none';
     if (askName) { $('#in-res-name').value = ''; $('#in-res-name').placeholder = T('namePh'); $('#lbl-res-name').textContent = T('nameLater'); }
+    resultNameCheck();
     $('#overlay-result').classList.add('show');
   }
 
   // tra una partita e l'altra può partire una pubblicità (al massimo ogni 3 minuti)
   // nome scritto sul foglio del risultato (avvio rapido): si salva appena si esce dal risultato
+  // il nome è obbligatorio: finché manca, "Rivincita" e "Cerca altri sfidanti" restano spenti
+  function resultNameOk() {
+    const box = $('#res-name');
+    if (!box || box.style.display === 'none') return true;
+    const v = $('#in-res-name').value.trim();
+    return !!v && !isDefaultName(v);
+  }
+  function resultNameCheck() {
+    const ok = resultNameOk();
+    ['#btn-again', '#btn-back'].forEach(id => { $(id).disabled = !ok; });
+  }
+  $('#in-res-name').addEventListener('input', resultNameCheck);
+  $('#in-res-name').addEventListener('keydown', e => { if (e.key === 'Enter' && resultNameOk()) $('#in-res-name').blur(); });
   function takeResultName() {
     const box = $('#res-name');
     if (!box || box.style.display === 'none') return;
@@ -881,11 +897,13 @@ window.QDPlatform.ready.then(async function () {
     save();
   }
   $('#btn-again').addEventListener('click', () => {
+    if (!resultNameOk()) return;
     takeResultName();
     $('#overlay-result').classList.remove('show');
     startMatch(lastTool);   // la pausa pubblicitaria la chiede startMatch, prima di rientrare in partita
   });
   $('#btn-back').addEventListener('click', () => {
+    if (!resultNameOk()) return;
     takeResultName();
     $('#overlay-result').classList.remove('show');
     if (match) { match.destroy(); match = null; }

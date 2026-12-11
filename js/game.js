@@ -243,6 +243,7 @@
       st.history.push({ line, player, closed: closed.length });
       if (player === 0) guideDone();
       if (closed.length) tipBox(player);
+      else if (player === 0) tipThree();
       if (closed.length) QDAudio.play('chiudi');
       renderer.draw();
       st.busy = false;
@@ -253,7 +254,7 @@
     // ------------------------------------------------ guida della prima partita
     // Finché il giocatore non fa la prima mossa: una mano mostra il gesto su una riga vera.
     // Poi due avvisi una volta sola: "tocca ancora per confermare" e "chi chiude un quadratino rigioca".
-    const tut = { on: !!opts.tutorial, moved: false, tapTip: false, boxTip: false, line: -1, timer: null };
+    const tut = { on: !!opts.tutorial, moved: false, tapTip: false, boxTip: false, threeTip: false, line: -1, timer: null };
     function guideLine() {
       const b = st.board, av = b.available();
       if (!av.length) return -1;
@@ -283,7 +284,7 @@
       const touch = matchMedia('(pointer: coarse)').matches;
       const mode = touch ? controls().touch : 'tap';
       hud.guide({ x1: c.x1, y1: c.y1, x2: c.x2, y2: c.y2, swipe: mode === 'swipe',
-        text: T(touch ? (mode === 'swipe' ? 'tutSwipe' : 'tutTap') : 'tutClick') });
+        text: T('tutGoal', { name: rival.name }) + '\n' + T(touch ? (mode === 'swipe' ? 'tutSwipe' : 'tutTap') : 'tutClick') });
     }
     if (tut.on) tut.timer = setInterval(guideUpdate, 400);
     function guideDone() {
@@ -291,6 +292,13 @@
       tut.moved = true;
       if (hud.guide) hud.guide(null);
       if (opts.onTutorialMove) opts.onTutorialMove();
+    }
+    // prima partita: la prima volta che il giocatore lascia un quadratino con 3 lati, lo avvisa
+    function tipThree() {
+      if (!tut.on || tut.threeTip) return;
+      if (!st.board.capturingLines().length) return;
+      tut.threeTip = true;
+      hud.toast(T('tutThree', { name: rival.name }), 3800);
     }
     function tipBox(player) {
       if (!tut.on || tut.boxTip) return;

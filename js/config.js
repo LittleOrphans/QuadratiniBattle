@@ -5,7 +5,7 @@
 window.QD_CONFIG = {
 
   // Versione: compare in basso nella schermata della classe
-  version: '2026-12-09.2',
+  version: '2026-12-10.1',
   // nome della versione per il pubblico (compare in basso nella classe)
   release: 'v0.1.0',
 

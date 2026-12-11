@@ -59,12 +59,19 @@
   }
   // I suoni si scaricano dopo le immagini del titolo (o al primo tocco, o dopo 4 s):
   // su rete lenta il titolo compariva tardi perché passavano prima ~400 KB di suoni
+  // La campanella invece si scarica subito (è piccola): suona al primo tocco, e se mancava
+  // partiva il suono di riserva sintetizzato, che sembrava una campanella velocizzata.
+  const FIRST = ['campanella'];
   let filesAsked = false;
   function loadFiles() {
     if (filesAsked) return; filesAsked = true;
-    if (MANIFEST) Object.keys(MANIFEST).forEach(n => MANIFEST[n].forEach(f => loadFile(n, f)));
-    else NAMES.forEach(n => ['', '_a', '_b', '_c', '_d', '_e'].forEach(v => tryLoad(n, n + v, 0)));
+    if (MANIFEST) Object.keys(MANIFEST).forEach(n => { if (!FIRST.includes(n)) MANIFEST[n].forEach(f => loadFile(n, f)); });
+    else NAMES.forEach(n => { if (!FIRST.includes(n)) ['', '_a', '_b', '_c', '_d', '_e'].forEach(v => tryLoad(n, n + v, 0)); });
   }
+  FIRST.forEach(n => {
+    if (MANIFEST) (MANIFEST[n] || []).forEach(f => loadFile(n, f));
+    else ['', '_a', '_b', '_c', '_d', '_e'].forEach(v => tryLoad(n, n + v, 0));
+  });
   setTimeout(loadFiles, 4000);
   const pickFile = name => { const l = buffers[name]; return l && l.length ? l[Math.floor(Math.random() * l.length)] : null; };
   const hasFile = name => !!((buffers[name] && buffers[name].length) || (raw[name] && raw[name].length));
@@ -184,8 +191,16 @@
       } catch (e) { /* ignora */ }
       return;
     }
+    // campanella non ancora pronta (scaricata ma non decodificata, o non arrivata): si aspetta un attimo
+    // (fino a 1,2 s) e niente suono di riserva
+    if (FIRST.includes(name)) { ac(); waitAndPlay(name, ms, performance.now()); return; }
     if (hasFile(name)) return;   // file non ancora pronto: meglio il silenzio che il suono di riserva
     if (SYNTH[name]) SYNTH[name](ms);
+  }
+  function waitAndPlay(name, ms, t0) {
+    if (pickFile(name)) { if (!muted && !forced) play(name, ms); return; }
+    if (performance.now() - t0 > 1200) return;
+    setTimeout(() => waitAndPlay(name, ms, t0), 50);
   }
 
   function startAmbient() {
